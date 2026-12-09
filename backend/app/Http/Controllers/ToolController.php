@@ -20,7 +20,7 @@ class ToolController extends Controller
     {
         $data = $request->validate([
             'key' => 'required|string|min:8|max:128',
-            'text' => 'required_without:file|nullable|string|max:100000',
+            'text' => $request->hasFile('file') ? 'nullable|string|max:100000' : 'present|string|min:1|max:100000',
             'file' => 'nullable|file|max:'.self::MAX_KB,
         ]);
 
@@ -31,7 +31,7 @@ class ToolController extends Controller
         $blob = Cipher::encrypt($file ? $file->get() : $data['text'], $data['key'], $meta);
 
         $xray->add('Key k stretched with PBKDF2-SHA256 (210,000 rounds)', 'Random 16-byte salt per encryption');
-        $xray->add('Mixed with the application secret (HKDF)', 'Other programs cannot decrypt even with the right key');
+        $xray->add('Mixed with the application secret (HKDF)', 'Decryption requires key k and the installation secret');
         $xray->add('AES-256-GCM encryption', strlen($blob).' bytes, format CGV1');
         $audit->record('cipher_encrypt', $request->user()->id, $meta['kind']);
 
@@ -46,7 +46,7 @@ class ToolController extends Controller
     {
         $data = $request->validate([
             'key' => 'required|string|max:128',
-            'text' => 'required_without:file|nullable|string|max:300000',
+            'text' => 'required_without:file|nullable|string|max:550000',
             'file' => 'nullable|file|max:'.(self::MAX_KB * 2),
         ]);
         $guard = "cipher:{$request->user()->id}";
@@ -74,7 +74,7 @@ class ToolController extends Controller
     public function hash(Request $request, XRay $xray)
     {
         $data = $request->validate([
-            'text' => 'required_without:file|nullable|string|max:100000',
+            'text' => $request->hasFile('file') ? 'nullable|string|max:100000' : 'present|string|min:1|max:100000',
             'file' => 'nullable|file|max:'.(self::MAX_KB * 5),
             'expected' => 'nullable|string|max:200',
             'algo' => ['nullable', Rule::in(array_keys(self::ALGORITHMS))],

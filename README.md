@@ -52,6 +52,8 @@ php -m | findstr /i "gmp pdo_pgsql openssl mbstring fileinfo"
 
 All five names must appear. If one is missing, open `php.ini` (find it with `php --ini`), remove the `;` in front of the line `extension=gmp` (or the missing name), save, and check again.
 
+For the advertised file sizes, set `upload_max_filesize = 10M` and `post_max_size = 12M` in the same `php.ini`. The encrypted copy of a 2 MB file is slightly larger than the original. Restart PHP after changing these settings.
+
 ## 2. Open the project folder
 
 ```powershell
@@ -201,13 +203,13 @@ Sign in, then open **Cipher Tool** to encrypt text or any file (max 2 MB) with y
 Encrypted text starts with `CG1.` and encrypted files get the `.cgv` extension. Three wrong keys in a row lock the tool for a minute.
 **Hash Tool** gives SHA-256, SHA-512, SHA3-256 and MD5 of text or a file, and can check them against an expected hash.
 
-The Cipher Tool mixes your key with a secret derived from `APP_KEY` in `backend/.env`, so no other program can decrypt the output.
+The Cipher Tool mixes your key with a secret derived from `APP_KEY` in `backend/.env`. Decryption requires both your key and that installation's secret.
 **Back up `APP_KEY`.** If it changes, files encrypted earlier can never be opened.
 
 # Demo mode
 
 `CIPHERGATE_DEMO=true` in `backend/.env` turns on the X-Ray panel, Attack Lab and Demo Mailbox.
-The mailbox is readable by anyone, so never enable demo mode on a public server.
+The Demo Mailbox requires a signed-in administrator. Keep demo mode disabled outside classroom or local use.
 Restart the server after changing `.env`.
 
 For real email, set `MAIL_MAILER=smtp` and the `MAIL_*` values in `.env` with your own mail app password.
@@ -229,7 +231,7 @@ If you see 419 during normal use, the page was open too long: refresh it (F5) an
 | `password authentication failed` | `DB_PASSWORD` in `backend/.env` is wrong. |
 | `database "ciphergate" does not exist` | Do step 4. |
 | `Connection: sqlite ... no column named username` | An old server is still running with SQLite settings. Find it with `Get-NetTCPConnection -LocalPort 8765 -State Listen`, stop it with `Stop-Process -Id <OwningProcess> -Force`, then start `php artisan serve --port=8765` again. Restart the server after every `.env` change. |
-| Port 8765 already in use | Stop the other program, or use another port and add it to `SANCTUM_STATEFUL_DOMAINS` in `.env`. |
+| Port 8765 already in use | Stop the other program, or use another port. Update the proxy target in `frontend/vite.config.js` if you use Vite. |
 | `vendor/autoload.php` not found | Run `composer install` in `backend`. |
 | Blank page or "Build the frontend first" | Run `npm run build` in `frontend`. |
 | 419 CSRF token mismatch while using the app normally | Refresh the page (F5). Also open the site as `localhost:8765`, not `127.0.0.1:8765`. |

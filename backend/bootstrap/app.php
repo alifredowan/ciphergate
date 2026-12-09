@@ -2,9 +2,11 @@
 
 use App\Http\Middleware\AttachXRay;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\StrictCsrf;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -15,9 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->statefulApi(); // Sanctum: session cookie + CSRF for our SPA
+        $middleware->redirectGuestsTo('/login');
+        $middleware->web(replace: [PreventRequestForgery::class => StrictCsrf::class]);
+        $middleware->trimStrings(except: ['text']);
         $middleware->append(SecurityHeaders::class);
-        $middleware->api(append: [AttachXRay::class]);
+        $middleware->api(prepend: ['web'], append: [AttachXRay::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

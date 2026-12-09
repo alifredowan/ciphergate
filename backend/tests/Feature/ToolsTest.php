@@ -29,11 +29,21 @@ class ToolsTest extends TestCase
 
     public function test_text_round_trip(): void
     {
-        $out = $this->postJson('/api/tools/encrypt', ['key' => 'my-secret-key', 'text' => 'hello world'])->assertOk()->json('output');
+        $plain = "  hello\nworld\t ";
+        $out = $this->postJson('/api/tools/encrypt', ['key' => 'my-secret-key', 'text' => $plain])->assertOk()->json('output');
         $this->assertStringStartsWith('CG1.', $out);
         $this->assertStringNotContainsString('hello', $out);
 
-        $this->postJson('/api/tools/decrypt', ['key' => 'my-secret-key', 'text' => $out])->assertOk()->assertJsonPath('output', 'hello world');
+        $this->postJson('/api/tools/decrypt', ['key' => 'my-secret-key', 'text' => $out])->assertOk()->assertJsonPath('output', $plain);
+    }
+
+    public function test_multibyte_text_at_the_limit_can_be_decrypted(): void
+    {
+        $plain = str_repeat("\u{1F512}", 100000);
+        $out = $this->postJson('/api/tools/encrypt', ['key' => 'my-secret-key', 'text' => $plain])->assertOk()->json('output');
+
+        $this->postJson('/api/tools/decrypt', ['key' => 'my-secret-key', 'text' => $out])
+            ->assertOk()->assertJsonPath('output', $plain);
     }
 
     public function test_file_round_trip_keeps_name_and_bytes(): void
@@ -85,6 +95,8 @@ class ToolsTest extends TestCase
         $this->assertSame('a9993e364706816aba3e25717850c26c9cd0d89d', hash('sha1', 'abc'));
 
         $this->postJson('/api/tools/hash', ['text' => 'abc', 'expected' => 'deadbeef'])->assertJsonPath('match', false);
+        $this->postJson('/api/tools/hash', ['text' => " \n\t"])
+            ->assertOk()->assertJsonPath('hashes.0.hash', hash('sha256', " \n\t"));
 
         $file = UploadedFile::fake()->createWithContent('a.txt', 'abc');
         $this->post('/api/tools/hash', ['file' => $file], ['Accept' => 'application/json'])

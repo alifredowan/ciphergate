@@ -14,10 +14,13 @@ export default function Hash() {
     e.preventDefault()
     action.run(async () => {
       if (mode === 'file' && !file) throw new Error('Choose a file first.')
-      if (file && file.size > 10 * 1024 * 1024) throw new Error('Files can be at most 10 MB.')
+      if (mode === 'file' && file.size > 10 * 1024 * 1024) throw new Error('Files can be at most 10 MB.')
+      if (mode === 'text') {
+        setResult(await api('/tools/hash', { method: 'POST', body: { text, expected: expected.trim() } }))
+        return
+      }
       const body = new FormData()
-      if (mode === 'file') body.append('file', file)
-      else body.append('text', text)
+      body.append('file', file)
       if (expected.trim()) body.append('expected', expected.trim())
       setResult(await api('/tools/hash', { method: 'POST', body }))
     })

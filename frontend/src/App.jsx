@@ -78,7 +78,8 @@ export default function App() {
       ? [['/dashboard', 'Dashboard'], ['/vault', 'RSA Vault'], ['/cipher', 'Cipher Tool'], ['/hash', 'Hash Tool'], ...(user.role === 'admin' ? [['/admin', 'Admin']] : [])]
       : [['/login', 'Sign in'], ['/register', 'Register']]),
     ['/playground', 'RSA Playground'],
-    ...(demo ? [['/lab', 'Attack Lab'], ['/mailbox', 'Demo Mailbox']] : []),
+    ...(demo ? [['/lab', 'Attack Lab']] : []),
+    ...(demo && user?.role === 'admin' ? [['/mailbox', 'Demo Mailbox']] : []),
   ]
   const signedIn = (page) => (user ? page : <Navigate to="/login" replace />)
   const signedOut = (page) => (user ? <Navigate to="/dashboard" replace /> : page)
@@ -122,7 +123,7 @@ export default function App() {
           <Route path="/admin"element={signedIn(user?.role === 'admin' ? <Admin /> : <Navigate to="/dashboard" replace />)} />
           <Route path="/playground" element={<Playground />} />
           <Route path="/lab" element={<AttackLab />} />
-          <Route path="/mailbox" element={<Mailbox />} />
+          <Route path="/mailbox" element={signedIn(demo && user?.role === 'admin' ? <Mailbox /> : <Navigate to="/dashboard" replace />)} />
           <Route path="*" element={<Navigate to={user ? '/dashboard' : '/login'} replace />} />
         </Routes>
       </main>

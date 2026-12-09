@@ -21,7 +21,7 @@ Route::middleware('throttle:30,1')->group(function () {
     Route::post('/recovery/reset', [RecoveryController::class, 'reset']);
 });
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware('auth:web')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/dashboard', [DashboardController::class, 'index']);
     Route::delete('/devices/{id}', [DashboardController::class, 'forgetDevice'])->whereNumber('id');
@@ -48,6 +48,6 @@ if (config('ciphergate.demo')) {
     Route::prefix('lab')->middleware('throttle:60,1')->group(function () {
         Route::post('/sqli', [LabController::class, 'sqlInjection']);
         Route::post('/transfer', [LabController::class, 'transfer']);
-        Route::get('/mailbox', [LabController::class, 'mailbox']);
+        Route::get('/mailbox', [LabController::class, 'mailbox'])->middleware(['auth:web', 'can:admin']);
     });
 }

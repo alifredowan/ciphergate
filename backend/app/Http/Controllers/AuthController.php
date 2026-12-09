@@ -66,12 +66,11 @@ class AuthController extends Controller
             'password_changed_at' => now(),
         ]);
 
-        $this->xray->add('Password hashed with Argon2id', XRay::short($user->password, 60));
+        $this->xray->add('Password hashed with Argon2id', 'The password hash is stored on the server');
         $this->xray->add('Private key wrapped', 'PBKDF2-SHA256 (210,000 rounds) then AES-256-GCM');
         $this->audit->record('register', $user->id, $user->username);
 
-        $request->session()->regenerate();
-        $request->session()->put('pending_user', $user->id);
+        $this->startChallenge($request, $user);
 
         return response()->json($this->setupPayload($user) + ['recovery_key' => $recovery], 201);
     }
@@ -100,10 +99,9 @@ class AuthController extends Controller
         }
 
         $this->lockout->clear($key);
-        $this->xray->add('Argon2id hash verified', XRay::short($user->password, 60));
+        $this->xray->add('Argon2id hash verified', 'The submitted password matched the stored hash');
 
-        $request->session()->regenerate(); // prevents session fixation
-        $request->session()->put('pending_user', $user->id);
+        $this->startChallenge($request, $user);
 
         return $user->totp_enabled ? ['step' => 'otp'] : $this->setupPayload($user);
     }
@@ -112,22 +110,27 @@ class AuthController extends Controller
     {
         $data = $request->validate(['code' => 'required|digits:6']);
         $user = User::find($request->session()->get('pending_user'));
-        abort_unless((bool) $user, 401, 'Please sign in again.');
+        abort_unless($user && hash_equals(
+            hash('sha256', $user->password),
+            (string) $request->session()->get('pending_password'),
+        ), 401, 'Please sign in again.');
 
         $key = "otp:{$user->id}";
         $this->lockout->ensureNotLocked($key);
 
         $counter = Totp::verify($user->totp_secret, $data['code'], (int) $user->totp_counter);
-        if ($counter === null) {
+        if ($counter === null || ! User::whereKey($user->id)
+            ->where('totp_counter', '<', $counter)
+            ->where('password', $user->password)
+            ->update(['totp_counter' => $counter, 'totp_enabled' => true])) {
             $this->logEvent($request, $user, 'wrong 2FA code');
             $this->audit->record('otp_failed', $user->id);
             $this->lockout->fail($key, 'Incorrect or already used code.');
         }
         $this->lockout->clear($key);
-        $user->update(['totp_counter' => $counter, 'totp_enabled' => true]);
         $this->xray->add('TOTP code verified', "HMAC-SHA1 over time step {$counter}");
 
-        $request->session()->forget('pending_user');
+        $request->session()->forget(['pending_user', 'pending_password']);
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
 
@@ -158,6 +161,17 @@ class AuthController extends Controller
     private function present(User $user): array
     {
         return $user->only('id', 'name', 'username', 'email', 'role');
+    }
+
+    private function startChallenge(Request $request, User $user): void
+    {
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        $request->session()->put([
+            'pending_user' => $user->id,
+            'pending_password' => hash('sha256', $user->password),
+        ]);
     }
 
     private function setupPayload(User $user): array

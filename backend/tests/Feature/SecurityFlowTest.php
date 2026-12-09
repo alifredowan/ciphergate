@@ -56,10 +56,22 @@ class SecurityFlowTest extends TestCase
         $user = $this->register();
         $this->assertStringStartsWith('$argon2id$', $user->password);
         $this->getJson('/api/dashboard')->assertUnauthorized(); // password alone is not enough
+        $this->get('/dashboard')->assertRedirect('/login');
+        $this->get('/admin')->assertRedirect('/login');
+        $this->getJson('/api/lab/mailbox')->assertUnauthorized();
 
-        $this->postJson('/api/otp', ['code' => $this->otp($user)])->assertOk();
+        $firstCode = $this->otp($user);
+        $this->postJson('/api/otp', ['code' => $firstCode])->assertOk();
         $this->getJson('/api/dashboard')->assertOk()->assertJsonPath('stats.devices', 1);
+        $this->getJson('/api/lab/mailbox')->assertForbidden();
         $this->assertSame(1, DemoMail::where('subject', 'like', 'New device%')->count());
+
+        $this->postJson('/api/logout')->assertOk();
+        $this->postJson('/api/login', ['username' => $user->username, 'password_cipher' => $this->enc(self::PASSWORD)])
+            ->assertOk()->assertJsonPath('step', 'otp');
+        $this->getJson('/api/dashboard')->assertUnauthorized();
+        $this->postJson('/api/otp', ['code' => $firstCode])->assertUnprocessable();
+        $this->postJson('/api/otp', ['code' => $this->otp($user, 1)])->assertOk();
     }
 
     public function test_weak_password_is_refused(): void
@@ -67,6 +79,20 @@ class SecurityFlowTest extends TestCase
         $this->postJson('/api/register', [
             'name' => 'Bob', 'username' => 'bob', 'email' => 'bob@example.test', 'password_cipher' => $this->enc('abc123'),
         ])->assertStatus(422)->assertJsonValidationErrors('password');
+    }
+
+    public function test_dashboard_search_treats_wildcards_as_literal_text(): void
+    {
+        $user = $this->register();
+        foreach (['100% ready', '1000 ready'] as $label) {
+            $user->devices()->create([
+                'label' => $label, 'token_hash' => hash('sha256', $label),
+                'ip' => '127.0.0.1', 'last_seen_at' => now(),
+            ]);
+        }
+
+        $this->actingAs($user)->getJson('/api/dashboard?q=100%25%20READY')
+            ->assertOk()->assertJsonCount(1, 'devices')->assertJsonPath('devices.0.label', '100% ready');
     }
 
     public function test_account_locks_after_three_failures(): void
@@ -107,6 +133,10 @@ class SecurityFlowTest extends TestCase
 
         $this->postJson('/api/recovery/request', ['email' => 'alice@example.test'])->assertOk();
         preg_match('/\d{6}/', DemoMail::latest('id')->value('body'), $m);
+        $this->postJson('/api/recovery/reset', [
+            'email' => 'alice@example.test', 'code' => $m[0],
+            'recovery_cipher' => $this->enc($recovery), 'password_cipher' => $this->enc('weak'),
+        ])->assertUnprocessable()->assertJsonValidationErrors('password');
         $new = 'An0ther-Passw0rd!';
         $this->postJson('/api/recovery/reset', [
             'email' => 'alice@example.test', 'code' => $m[0],

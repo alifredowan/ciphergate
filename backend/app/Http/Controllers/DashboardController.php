@@ -14,10 +14,11 @@ class DashboardController extends Controller
         $user = $request->user();
 
         // Search: values are bound parameters; LIKE wildcards are escaped.
-        $like = '%'.addcslashes($q, '%_\\').'%';
+        $like = '%'.strtr($q, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
         $search = fn ($query, array $columns) => $q === '' ? $query : $query->where(function ($w) use ($columns, $like) {
             foreach ($columns as $column) {
-                $w->orWhereLike($column, $like);
+                $name = $w->getQuery()->getGrammar()->wrap($column);
+                $w->orWhereRaw("LOWER({$name}) LIKE LOWER(?) ESCAPE '!'", [$like]);
             }
         });
 

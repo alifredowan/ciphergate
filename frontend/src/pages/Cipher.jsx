@@ -79,11 +79,14 @@ function Encrypt() {
     e.preventDefault()
     action.run(async () => {
       if (mode === 'file' && !file) throw new Error('Choose a file first.')
-      if (file && file.size > 2 * 1024 * 1024) throw new Error('Files can be at most 2 MB.')
+      if (mode === 'file' && file.size > 2 * 1024 * 1024) throw new Error('Files can be at most 2 MB.')
+      if (mode === 'text') {
+        setResult(await api('/tools/encrypt', { method: 'POST', body: { key, text } }))
+        return
+      }
       const body = new FormData()
       body.append('key', key)
-      if (mode === 'file') body.append('file', file)
-      else body.append('text', text)
+      body.append('file', file)
       setResult(await api('/tools/encrypt', { method: 'POST', body }))
     })
   }
@@ -182,13 +185,13 @@ function Decrypt() {
 export default function Cipher() {
   return (
     <>
-      <PageTitle title="Cipher Tool" subtitle="Lock any text or file with a key of your choice. Only the same key, used inside this app, can open it again." />
+      <PageTitle title="Cipher Tool" subtitle="Encrypt text or files with a key of your choice." />
       <div className="grid gap-5 lg:grid-cols-2">
         <Encrypt />
         <Decrypt />
       </div>
       <p className="mt-4 text-sm text-muted">
-        AES-256-GCM, with the key made from k (PBKDF2) and this application's own secret. Other programs cannot open the result even if they know k. Three wrong keys in a row lock the tool for a minute.
+        AES-256-GCM decryption requires your key and this installation's secret. Three wrong keys in a row lock the tool for at least a minute.
       </p>
     </>
   )

@@ -8,8 +8,7 @@ use RuntimeException;
  * The key-based "Cipher Tool": text or any file <-> encrypted text or .cgv file.
  *
  * The user's key k is stretched with PBKDF2, then mixed with a secret that
- * lives only in this application's APP_KEY (HKDF). So the right key k alone
- * is not enough: no other program can decrypt the output.
+ * lives in this installation's APP_KEY (HKDF). Decryption requires both secrets.
  *
  * File layout:  "CGV1" | salt (16) | iv (12) | GCM tag (16) | ciphertext
  * Ciphertext holds: 2-byte header length | JSON header | data
