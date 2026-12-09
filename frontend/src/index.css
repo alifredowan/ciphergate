@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #070b14;
+  --panel: #0f1626;
+  --line: #1f2a44;
+  --text: #e6edf7;
+  --muted: #8b9ab8;
+  --accent: #22d3ee;
+  --on-accent: #04131a;
+  --good: #34d399;
+  --bad: #fb7185;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f3f6fb;
+  --panel: #ffffff;
+  --line: #d9e1ee;
+  --text: #0f172a;
+  --muted: #55647f;
+  --accent: #0e7490;
+  --on-accent: #ffffff;
+  --good: #047857;
+  --bad: #be123c;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg);
+  background-image: radial-gradient(60rem 30rem at 85% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent),
+    linear-gradient(color-mix(in srgb, var(--line) 35%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--line) 35%, transparent) 1px, transparent 1px);
+  background-size: auto, 44px 44px, 44px 44px;
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.55; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mono { font-family: "Cascadia Code", Consolas, monospace; overflow-wrap: anywhere; }
