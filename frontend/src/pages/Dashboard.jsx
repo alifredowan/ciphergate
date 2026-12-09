@@ -44,7 +44,7 @@ export default function Dashboard({ user }) {
 
   return (
     <>
-      <PageTitle title={`Welcome, ${user.name}`} subtitle="Your security at a glance." />
+      <PageTitle title={`Hello, ${user.name}`} subtitle="Here is how safe your account looks today." />
       <input
         className={`${inputClass} mb-5`}
         placeholder="Search sign-ins, devices and vault items…"
@@ -71,7 +71,7 @@ export default function Dashboard({ user }) {
           <div className="grid grid-cols-3 gap-3 text-center">
             {[['Encrypted items', data.stats.vault], ['Trusted devices', data.stats.devices], ['Failed sign-ins, 24 h', data.stats.failures]].map(([label, n]) => (
               <div key={label} className="rounded-xl border border-line p-3">
-                <p className="text-3xl font-bold text-accent">{n}</p>
+                <p className="font-display text-4xl font-semibold text-accent">{n}</p>
                 <p className="text-xs text-muted">{label}</p>
               </div>
             ))}

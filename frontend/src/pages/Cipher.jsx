@@ -182,7 +182,7 @@ function Decrypt() {
 export default function Cipher() {
   return (
     <>
-      <PageTitle title="Cipher Tool" subtitle="Encrypt text or any file with your own key k. Decrypt only with the same key, and only in this application." />
+      <PageTitle title="Cipher Tool" subtitle="Lock any text or file with a key of your choice. Only the same key, used inside this app, can open it again." />
       <div className="grid gap-5 lg:grid-cols-2">
         <Encrypt />
         <Decrypt />

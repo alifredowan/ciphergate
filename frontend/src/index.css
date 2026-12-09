@@ -1,28 +1,31 @@
 @import "tailwindcss";
 
+/* Warm paper-and-ink palette. Light is the default; dark is a warm charcoal, not neon. */
 :root {
-  --bg: #070b14;
-  --panel: #0f1626;
-  --line: #1f2a44;
-  --text: #e6edf7;
-  --muted: #8b9ab8;
-  --accent: #22d3ee;
-  --on-accent: #04131a;
-  --good: #34d399;
-  --bad: #fb7185;
-  color-scheme: dark;
-}
-:root[data-theme="light"] {
-  --bg: #f3f6fb;
-  --panel: #ffffff;
-  --line: #d9e1ee;
-  --text: #0f172a;
-  --muted: #55647f;
-  --accent: #0e7490;
-  --on-accent: #ffffff;
-  --good: #047857;
-  --bad: #be123c;
+  --bg: #f6f1e9;
+  --panel: #fffdf8;
+  --line: #e2d9c9;
+  --text: #2a2622;
+  --muted: #6f665a;
+  --accent: #2f5d50;
+  --on-accent: #fffdf8;
+  --good: #3b6b2f;
+  --bad: #b3392b;
+  --warm: #c8793a;
   color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #1c1a17;
+  --panel: #26231f;
+  --line: #3a352e;
+  --text: #f0e9dc;
+  --muted: #a69b8a;
+  --accent: #8fc2ae;
+  --on-accent: #14211c;
+  --good: #a3cf8f;
+  --bad: #f09a8c;
+  --warm: #e2a468;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -35,20 +38,22 @@
   --color-on-accent: var(--on-accent);
   --color-good: var(--good);
   --color-bad: var(--bad);
+  --color-warm: var(--warm);
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
   background-color: var(--bg);
-  background-image: radial-gradient(60rem 30rem at 85% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent),
-    linear-gradient(color-mix(in srgb, var(--line) 35%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--line) 35%, transparent) 1px, transparent 1px);
-  background-size: auto, 44px 44px, 44px 44px;
   color: var(--text);
   font-family: "Segoe UI", system-ui, sans-serif;
+  line-height: 1.55;
 }
+h1, h2, .font-display { font-family: var(--font-display); letter-spacing: -0.01em; }
 button { cursor: pointer; }
-button:disabled { cursor: not-allowed; opacity: 0.55; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled { cursor: not-allowed; opacity: 0.5; }
+:focus-visible { outline: 2px solid var(--warm); outline-offset: 2px; }
+::selection { background: color-mix(in srgb, var(--warm) 35%, transparent); }
 .mono { font-family: "Cascadia Code", Consolas, monospace; overflow-wrap: anywhere; }
+.soft-shadow { box-shadow: 0 1px 0 color-mix(in srgb, var(--line) 80%, transparent), 0 8px 24px -16px rgb(60 40 20 / 0.25); }

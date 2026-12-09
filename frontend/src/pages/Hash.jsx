@@ -25,7 +25,7 @@ export default function Hash() {
 
   return (
     <>
-      <PageTitle title="Hash Tool" subtitle="A hash is a short fingerprint of data. It cannot be reversed, and any change gives a completely different result." />
+      <PageTitle title="Hash Tool" subtitle="A hash is a short fingerprint of your data. You cannot turn it back, and changing one letter changes the whole thing." />
       <div className="grid gap-5 lg:grid-cols-2">
         <Card title="Input" className="self-start">
           <form onSubmit={submit} className="space-y-3">

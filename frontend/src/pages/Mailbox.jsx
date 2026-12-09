@@ -9,7 +9,7 @@ export default function Mailbox() {
 
   return (
     <>
-      <PageTitle title="Demo Mailbox" subtitle="Emails the app has sent. Exists only in demo mode, because anyone can read it." />
+      <PageTitle title="Demo Mailbox" subtitle="Every email the app would have sent. Demo mode only, because anyone can read it." />
       <Card title={`${mails.length} messages`} action={<Button variant="ghost" onClick={load}>Refresh</Button>}>
         <ul className="space-y-3">
           {mails.map((m) => (

@@ -4,7 +4,7 @@ import { Button, Card, PageTitle, inputClass } from '../ui'
 
 const Log = ({ lines }) =>
   lines.length > 0 && (
-    <ul className="mono mt-3 space-y-1 rounded-lg bg-bg p-3 text-xs">
+    <ul className="mono mt-3 space-y-1 rounded-md bg-line/40 p-3 text-xs">
       {lines.map(([tone, text], i) => (
         <li key={i} className={tone === 'good' ? 'text-good' : tone === 'bad' ? 'text-bad' : 'text-muted'}>{text}</li>
       ))}
@@ -137,7 +137,7 @@ function BruteForce() {
 export default function AttackLab() {
   return (
     <>
-      <PageTitle title="Attack Lab" subtitle="Try to break this app and watch each defence respond. Demo mode only." />
+      <PageTitle title="Attack Lab" subtitle="Go on, try to break in. Watch how each defence answers. Only available in demo mode." />
       <div className="grid gap-5 lg:grid-cols-2">
         <SqlInjection />
         <Xss />

@@ -26,13 +26,13 @@ function XRayPanel({ open, onClose }) {
           className="fixed inset-y-0 right-0 z-30 w-full max-w-sm overflow-y-auto border-l border-line bg-panel p-4 shadow-2xl"
         >
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-semibold text-accent">X-Ray: what just happened</h2>
+            <h2 className="font-semibold text-accent">What just happened</h2>
             <div className="flex gap-2">
               <Button variant="ghost" onClick={xray.clear}>Clear</Button>
               <Button variant="ghost" onClick={onClose}>Close</Button>
             </div>
           </div>
-          {steps.length === 0 && <p className="text-sm text-muted">Sign in or encrypt something to see each security step.</p>}
+          {steps.length === 0 && <p className="text-sm text-muted">Nothing yet. Sign in or encrypt something and each security step will show up here.</p>}
           <ol className="space-y-2">
             {steps.map((s) => (
               <motion.li key={s.id} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="rounded-lg border border-line p-3">
@@ -52,7 +52,7 @@ export default function App() {
   const [user, setUser] = useState(undefined)
   const [demo, setDemo] = useState(false)
   const [open, setOpen] = useState(false)
-  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark')
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light')
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -65,7 +65,7 @@ export default function App() {
     localStorage.setItem('theme', theme)
   }, [theme])
 
-  if (user === undefined) return <p className="p-8 text-muted">Loading…</p>
+  if (user === undefined) return <p className="p-8 text-muted">Just a moment…</p>
 
   async function logout() {
     await api('/logout', { method: 'POST' }).catch(() => {})
@@ -85,24 +85,25 @@ export default function App() {
 
   return (
     <>
-      <header className="sticky top-0 z-20 border-b border-line bg-panel/90 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-          <span className="text-lg font-bold tracking-tight">
-            <span className="text-accent">Cipher</span>Gate
+          <span className="font-display flex items-center gap-2 text-xl font-semibold">
+            <span aria-hidden className="grid h-7 w-7 place-items-center rounded-md bg-accent text-sm text-on-accent">C</span>
+            CipherGate
           </span>
           <nav className="flex flex-1 flex-wrap gap-1">
             {links.map(([to, label]) => (
               <NavLink
                 key={to}
                 to={to}
-                className={({ isActive }) => `rounded-lg px-3 py-1.5 text-sm ${isActive ? 'bg-accent/15 text-accent' : 'text-muted hover:text-text'}`}
+                className={({ isActive }) => `border-b-2 px-3 py-1.5 text-sm ${isActive ? 'border-warm font-medium text-text' : 'border-transparent text-muted hover:text-text'}`}
               >
                 {label}
               </NavLink>
             ))}
           </nav>
           <Button variant="ghost" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-            {theme === 'dark' ? 'Light' : 'Dark'}
+            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
           </Button>
           {demo && <Button variant="ghost" onClick={() => setOpen(!open)}>X-Ray</Button>}
           {user && <Button variant="ghost" onClick={logout}>Sign out</Button>}

@@ -64,7 +64,7 @@ export default function Playground() {
 
   return (
     <>
-      <PageTitle title="RSA Playground" subtitle="Change the numbers and follow the algorithm step by step." />
+      <PageTitle title="RSA Playground" subtitle="Play with small numbers and watch RSA work, one step at a time." />
       <Card>
         <div className="grid gap-3 sm:grid-cols-4">
           <Field label="Prime p" {...bind('p')} />

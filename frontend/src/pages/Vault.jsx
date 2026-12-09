@@ -44,7 +44,7 @@ function Item({ item, onDeleted }) {
         </div>
       </div>
       {cipher && (
-        <div className="mono mt-2 rounded-lg bg-bg p-2 text-xs text-muted">
+        <div className="mono mt-2 rounded-md bg-line/40 p-2 text-xs text-muted">
           <p className="text-text">RSA-encrypted AES key:</p>
           <p>{cipher.wrapped_key}</p>
           <p className="mt-2 text-text">AES-256-GCM ciphertext:</p>
@@ -102,7 +102,7 @@ export default function Vault() {
 
   return (
     <>
-      <PageTitle title="RSA Vault" subtitle="A new AES key encrypts each item, and your RSA public key encrypts that AES key." />
+      <PageTitle title="RSA Vault" subtitle="Each item gets its own fresh AES key, and your RSA public key locks that key away." />
       <div className="grid gap-5 lg:grid-cols-5">
         <Card title="Encrypt something" className="self-start lg:col-span-2">
           <form onSubmit={submit} className="space-y-3">

@@ -24,7 +24,7 @@ export default function Admin() {
 
   return (
     <>
-      <PageTitle title="Admin" subtitle="Users, locked accounts and the RSA-signed audit log." />
+      <PageTitle title="Admin" subtitle="Everyone who signed up, who is locked out, and a tamper-proof log of what happened." />
       <Alert>{error}</Alert>
       <Card title="Users">
         <input className={`${inputClass} mb-3`} placeholder="Search by name, username or email…" aria-label="Search users" value={q} maxLength={60} onChange={(e) => setQ(e.target.value)} />
